@@ -48,5 +48,5 @@ docker-compose build
 No terminal, certifique-se de estar na pasta do projeto, digite:
 
 ```bash
-docker-compose up -d
+node server.js
 ```
