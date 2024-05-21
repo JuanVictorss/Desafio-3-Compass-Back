@@ -1,0 +1,11 @@
+services:
+  nginx-react:
+    image: serverapi:latest
+    container_name: serverapi
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+    environment:
+      - NODE_ENV=production
