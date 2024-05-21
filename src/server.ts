@@ -1,8 +1,9 @@
-require("dotenv").config();
-const express = require("express");
-const bodyParser = require("body-parser");
-const mysql = require("mysql2");
-const cors = require("cors");
+import "dotenv/config";
+import express, { Request, Response } from "express";
+import bodyParser from "body-parser";
+import mysql from "mysql2";
+import cors from "cors";
+
 const app = express();
 const port = 5000;
 
@@ -12,7 +13,7 @@ app.use(
     origin: "*",
     methods: ["POST"],
     allowedHeaders: ["Content-Type"],
-  })
+  }) as unknown as express.RequestHandler
 );
 
 const connection = mysql.createConnection({
@@ -20,7 +21,7 @@ const connection = mysql.createConnection({
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  port: process.env.DB_PORT,
+  port: Number(process.env.DB_PORT),
 });
 
 connection.connect((err) => {
@@ -28,7 +29,18 @@ connection.connect((err) => {
   console.log("Connected to MySQL database");
 });
 
-app.post("/api/submit-form", (req, res) => {
+interface FormData {
+  firstName: string;
+  lastName: string;
+  email: string;
+  country: string;
+  city: string;
+  referralCode: string;
+  ownCar: boolean;
+  carTypes: string[];
+}
+
+app.post("/api/submit-form", (req: Request, res: Response) => {
   const {
     firstName,
     lastName,
@@ -38,7 +50,7 @@ app.post("/api/submit-form", (req, res) => {
     referralCode,
     ownCar,
     carTypes,
-  } = req.body;
+  }: FormData = req.body;
 
   connection.query(
     "SELECT COUNT(*) AS count FROM driver WHERE email = ?",
@@ -49,7 +61,7 @@ app.post("/api/submit-form", (req, res) => {
         return res.status(500).send("Erro interno do servidor");
       }
 
-      const emailExists = results[0].count > 0;
+      const emailExists = (results as any)[0].count > 0;
       if (emailExists) {
         return res.status(400).send("Este email já foi cadastrado");
       }
